@@ -1,0 +1,36 @@
+import type { SchoolFeeData } from "./types";
+
+export const DEFAULT_SCHOOL_FEE_DATA: SchoolFeeData = {
+  mode: "fee-card",
+  schoolName: "आदर्श पब्लिक स्कूल",
+  schoolLocation: "भवनाथपुर",
+  schoolAddress: "पता:- [पता लिखें]",
+  schoolContact: "98XXXXXX01, 97XXXXXX02",
+  motto: "विद्या ही सर्वोत्तम धन है",
+  logoUrl: "",
+  showWatermark: true,
+  studentName: "",
+  fatherName: "",
+  studentClass: "",
+  section: "",
+  rollNo: "",
+  admissionNo: "",
+  receiptNo: "",
+  receiptDate: "",
+  forMonth: "",
+  particulars: [
+    { id: "fp-1", label: "Admission Fee", amount: "" },
+    { id: "fp-2", label: "Monthly Tuition Fee", amount: "" },
+    { id: "fp-3", label: "Development Fee", amount: "" },
+    { id: "fp-4", label: "Special Charges", amount: "" },
+    { id: "fp-5", label: "Vehicle/Transport Fee", amount: "" },
+    { id: "fp-6", label: "Scout & Guide Fee", amount: "" },
+    { id: "fp-7", label: "Electricity Bill Fee", amount: "" },
+    { id: "fp-8", label: "Other Charges", amount: "" },
+  ],
+  importantNotes:
+    "Fee must be paid on or before the due date.\nPlease bring this Fee Card for every visit.\nFor any query, contact the school office.",
+  leftSignLabel: "Principal Sign.",
+  rightSignLabel: "Accountant Sign.",
+  showCutMarks: true,
+};

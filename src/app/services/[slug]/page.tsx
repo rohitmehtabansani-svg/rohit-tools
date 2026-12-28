@@ -7,6 +7,7 @@ import {
   ShokSandeshStudio,
   type InitialProjectPayload,
 } from "@/components/shok-sandesh/ShokSandeshStudio";
+import { SchoolFeeStudio } from "@/components/school-fee/SchoolFeeStudio";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -73,6 +74,11 @@ export default async function ServiceDetailPage({
         initialProject={initialProject}
       />
     );
+  }
+
+  // Modular Service Dispatch: School Fee Card & Fee Receipt Maker
+  if (slug === "school-fee-receipt-maker") {
+    return <SchoolFeeStudio isAuthenticated={Boolean(session)} />;
   }
 
   // Future Phase Service Preview Page (registered in SERVICE_REGISTRY)

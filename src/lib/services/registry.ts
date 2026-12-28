@@ -87,10 +87,10 @@ export const SERVICE_REGISTRY: Record<string, RegisteredToolMeta> = {
   },
   "school-fee-receipt-maker": {
     slug: "school-fee-receipt-maker",
-    hasStudio: false,
-    plannedPhase: 5,
-    accentClass: "bg-orange-50 text-orange-700 border-orange-200",
-    highlights: ["Auto numbering", "Office & student copy", "Print books"],
+    hasStudio: true,
+    plannedPhase: 2,
+    accentClass: "bg-blue-50 text-blue-700 border-blue-200",
+    highlights: ["12-month Fee Card (April–March)", "Logo watermark & motto box", "Fee Receipt with auto-total", "A4 Portrait 1/2/4-up printing"],
   },
 };
 
