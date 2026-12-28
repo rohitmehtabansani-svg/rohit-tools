@@ -1,13 +1,11 @@
 export type ShokTemplateSlug =
-  | "classic-double"
-  | "floral-lotus"
-  | "royal-arch"
-  | "minimal-solemn"
-  | "traditional-kalash";
+  | "classic-pill"
+  | "badge-four-col"
+  | "badge-three-col"
+  | "simple-clean"
+  | "floral-garland";
 
-export type ShokFontFamily = "noto" | "mangal" | "krutidev";
-export type ShokBorderStyle = "double" | "solid" | "floral" | "ornate" | "none";
-export type ShokTextAlign = "center" | "left" | "justify";
+export type ShokFontFamily = "noto" | "mangal";
 export type CardsPerPage = 1 | 2 | 4;
 
 export interface ProgramRow {
@@ -16,54 +14,38 @@ export interface ProgramRow {
   date: string; // YYYY-MM-DD
   day: string; // Auto-calculated Hindi day
   time: string;
-  venue: string;
 }
 
 export interface ShokSandeshData {
-  topHeading: string;
-  subHeading: string;
+  relation: string; // पिता, माता, पति, पत्नी, दादा, दादी, भाई, etc.
   deceasedName: string;
-  deceasedRelationLabel: string;
-  guardianName: string;
-  age: string;
-  villageAddress: string;
   deathDate: string; // YYYY-MM-DD
-  deathDay: string;
-  mainMessage: string;
-  closingBlessing: string;
+  deathDay: string; // Auto Hindi day
   programs: ProgramRow[];
-  grievingFamilyTitle: string;
-  grievingFamilyNames: string;
-  contactNumbers: string;
+  shokakulNames: string;
+  senderName: string;
+  senderAddress: string;
+  senderMobile: string;
   printedBy: string;
+  // Optional overrides (hidden inside collapsed Advanced section)
+  showAddressBlank: boolean;
+  customOpening: string;
+  customClosing: string;
   portraitImageUrl: string;
-  decorationImageUrl: string;
-  showOmSymbol: boolean;
-  showDivider: boolean;
-  showPrintedBy: boolean;
 }
 
 export interface ShokSandeshStyle {
   templateSlug: ShokTemplateSlug;
   fontFamily: ShokFontFamily;
-  fontScale: number; // 0.75 to 1.35
-  lineHeight: number; // 1.15 to 1.85
-  textAlign: ShokTextAlign;
-  borderWidth: number; // 1 to 6
-  borderStyle: ShokBorderStyle;
-  accentColor: string;
-  backgroundColor: string;
-  paddingMm: number; // 3 to 14
+  fontScale: number; // 0.8 to 1.25
   showCutMarks: boolean;
+  showPrintedBy: boolean;
 }
 
 export interface ShokSandeshTemplateMeta {
   slug: ShokTemplateSlug;
   name: string;
-  nameHi: string;
-  description: string;
-  defaultStyle: Partial<ShokSandeshStyle>;
-  hasFloralCorners: boolean;
-  hasArchHeader: boolean;
-  hasGarlandTop: boolean;
+  subtitle: string;
+  layoutKind: "pill-rows" | "badge-cols" | "simple-rows" | "floral-rows";
+  defaultProgramsCount: number;
 }

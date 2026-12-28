@@ -37,7 +37,6 @@ body {
   font-family: "Mangal", "Nirmala UI", var(--font-noto-devanagari), sans-serif;
 }
 
-/* Custom crisp scrollbars for studio panels */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -56,17 +55,17 @@ body {
   background: #94a3b8;
 }
 
-/* Exact A4 Portrait Print Engine — 210mm x 297mm, 100% Actual Size */
+/* Exact A4 Landscape Print Engine — 297mm x 210mm (matches CorelDRAW 4-up sheet) */
 @page {
-  size: A4 portrait;
+  size: A4 landscape;
   margin: 0mm;
 }
 
 @media print {
   html,
   body {
-    width: 210mm !important;
-    height: 297mm !important;
+    width: 297mm !important;
+    height: 210mm !important;
     margin: 0 !important;
     padding: 0 !important;
     background: #ffffff !important;
@@ -82,8 +81,8 @@ body {
   .print-only-root {
     position: fixed !important;
     inset: 0 !important;
-    width: 210mm !important;
-    height: 297mm !important;
+    width: 297mm !important;
+    height: 210mm !important;
     margin: 0 !important;
     padding: 0 !important;
     border: none !important;
@@ -94,8 +93,8 @@ body {
   }
 
   .a4-print-sheet {
-    width: 210mm !important;
-    height: 297mm !important;
+    width: 297mm !important;
+    height: 210mm !important;
     margin: 0 !important;
     box-shadow: none !important;
     border: none !important;

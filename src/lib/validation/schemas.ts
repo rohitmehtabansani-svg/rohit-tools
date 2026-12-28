@@ -8,16 +8,8 @@ export const loginSchema = z.object({
 export const registerSchema = z.object({
   fullName: z.string().trim().min(2, "Please enter your full name").max(80),
   email: z.email("Please enter a valid email address"),
-  phone: z
-    .string()
-    .trim()
-    .max(20)
-    .optional()
-    .or(z.literal("")),
-  password: z
-    .string()
-    .min(8, "Password must be at least 8 characters")
-    .max(128),
+  phone: z.string().trim().max(20).optional().or(z.literal("")),
+  password: z.string().min(8, "Password must be at least 8 characters").max(128),
 });
 
 export const contactSchema = z.object({
@@ -40,55 +32,41 @@ export const projectSaveSchema = z.object({
 
 export const programRowSchema = z.object({
   id: z.string().min(1).max(64),
-  name: z.string().max(120),
+  name: z.string().max(80),
   date: z.string().max(20),
   day: z.string().max(40),
   time: z.string().max(60).default(""),
-  venue: z.string().max(160).default(""),
 });
 
 export const shokSandeshDataSchema = z.object({
-  topHeading: z.string().max(120).default("॥ शोक संदेश ॥"),
-  subHeading: z.string().max(120).default("अत्यंत दुःख के साथ सूचित करना पड़ रहा है"),
+  relation: z.string().max(40).default("पिता"),
   deceasedName: z.string().max(140),
-  deceasedRelationLabel: z.string().max(60).default("पिता/पति"),
-  guardianName: z.string().max(140),
-  age: z.string().max(40),
-  villageAddress: z.string().max(260),
   deathDate: z.string().max(20),
   deathDay: z.string().max(40).default(""),
-  mainMessage: z.string().max(1500),
-  closingBlessing: z.string().max(180).default("ईश्वर दिवंगत आत्मा को शांति एवं अपने श्री चरणों में स्थान प्रदान करें।"),
-  programs: z.array(programRowSchema).max(12),
-  grievingFamilyTitle: z.string().max(80).default("शोकाकुल परिवार"),
-  grievingFamilyNames: z.string().max(1200),
-  contactNumbers: z.string().max(240),
+  programs: z.array(programRowSchema).max(6),
+  shokakulNames: z.string().max(1000),
+  senderName: z.string().max(140),
+  senderAddress: z.string().max(220).default(""),
+  senderMobile: z.string().max(60).default(""),
   printedBy: z.string().max(120).default("PRINTED BY ROHIT"),
+  showAddressBlank: z.boolean().default(true),
+  customOpening: z.string().max(600).default(""),
+  customClosing: z.string().max(400).default(""),
   portraitImageUrl: z.string().max(2_000_000).optional().default(""),
-  decorationImageUrl: z.string().max(2_000_000).optional().default(""),
-  showOmSymbol: z.boolean().default(true),
-  showDivider: z.boolean().default(true),
-  showPrintedBy: z.boolean().default(true),
 });
 
 export const shokSandeshStyleSchema = z.object({
   templateSlug: z.enum([
-    "classic-double",
-    "floral-lotus",
-    "royal-arch",
-    "minimal-solemn",
-    "traditional-kalash",
+    "classic-pill",
+    "badge-four-col",
+    "badge-three-col",
+    "simple-clean",
+    "floral-garland",
   ]),
-  fontFamily: z.enum(["noto", "mangal", "krutidev"]),
-  fontScale: z.number().min(0.75).max(1.35),
-  lineHeight: z.number().min(1.15).max(1.85),
-  textAlign: z.enum(["center", "left", "justify"]),
-  borderWidth: z.number().min(1).max(6),
-  borderStyle: z.enum(["double", "solid", "floral", "ornate", "none"]),
-  accentColor: z.string().regex(/^#[0-9a-fA-F]{6}$/),
-  backgroundColor: z.string().regex(/^#[0-9a-fA-F]{6}$/),
-  paddingMm: z.number().min(3).max(14),
+  fontFamily: z.enum(["noto", "mangal"]),
+  fontScale: z.number().min(0.8).max(1.25),
   showCutMarks: z.boolean().default(true),
+  showPrintedBy: z.boolean().default(true),
 });
 
 export const shokSandeshPdfRequestSchema = z.object({

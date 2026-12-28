@@ -87,7 +87,7 @@ export async function POST(request: Request) {
     });
 
     const page = await browser.newPage();
-    await page.setViewport({ width: 794, height: 1123, deviceScaleFactor: 2 });
+    await page.setViewport({ width: 1123, height: 794, deviceScaleFactor: 2 });
     await page.setContent(html, { waitUntil: "networkidle0", timeout: 15_000 });
     await page.evaluate(async () => {
       if (document.fonts) {
@@ -97,7 +97,7 @@ export async function POST(request: Request) {
 
     const pdfBytes = await page.pdf({
       format: "A4",
-      landscape: false,
+      landscape: true,
       printBackground: true,
       preferCSSPageSize: true,
       margin: { top: "0mm", right: "0mm", bottom: "0mm", left: "0mm" },
