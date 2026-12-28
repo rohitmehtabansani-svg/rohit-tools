@@ -1,0 +1,173 @@
+// Legacy Kruti Dev 010 → Unicode Devanagari converter.
+// Allows Indian print shops & users to paste Kruti Dev text and immediately
+// convert it to standards-compliant Unicode Devanagari for crisp vector PDF output.
+
+const KRUTIDEV_REPLACEMENTS: Array<[string, string]> = [
+  // Multi-character conjuncts & special glyphs first
+  ["ñ", "॰"],
+  ["Q+Z", "फ़्र"],
+  ["sas", "साे"],
+  ["aa", "ा"],
+  ["Q+", "फ़"],
+  ["t+", "ज़"],
+  ["d+", "क़"],
+  ["[k+", "ख़"],
+  ["x+", "ग़"],
+  [">+", "झ़"],
+  ["M+", "ड़"],
+  ["<+", "ढ़"],
+  ["Q+j", "फ़्र"],
+  ["D+", "क़"],
+  ["G+", "ग़"],
+  ["J+", "ज़"],
+  ["kS", "ौ"],
+  ["ks", "ो"],
+  ["kW", "ॉ"],
+  ["aS", "ैं"],
+  ["as", "ें"],
+  ["kZ", "र्"],
+  ["%ks", "ों"],
+  ["ksZa", "ों"],
+  ["S", "ै"],
+  ["s", "े"],
+  ["W", "ॉ"],
+  ["Z", "र्"],
+  ["`", "़"],
+  ["~", "्"],
+  ["M", "ड"],
+  ["<", "ढ"],
+  ["N", "छ"],
+  ["V", "ट"],
+  ["B", "ठ"],
+  [">", "झ"],
+  ["?", "ध्"],
+  ["\\", "त्र"],
+  ["#", "रु"],
+  ["@", "/",],
+  ["%", "ः"],
+  ["&", "-"],
+  ["^", "‘"],
+  ["*", "’"],
+  ["Þ", "“"],
+  ["ß", "”"],
+  ["¼", "("],
+  ["½", ")"],
+  ["¾", "="],
+  ["$", "₹"],
+  ["{", "क्ष्"],
+  ["}", "द्व"],
+  ["K", "ज्ञ"],
+  ["J", "श्र"],
+  ["O", "व्"],
+  ["L", "स्"],
+  ["Y", "ल्"],
+  ["X", "ग्"],
+  ["H", "भ्"],
+  ["C", "ब्"],
+  ["P", "च्"],
+  ["U", "न्"],
+  ["E", "म्"],
+  ["R", "त्"],
+  ["T", "ज्"],
+  ["I", "प्"],
+  ["D", "क्"],
+  ["F", "थ्"],
+  ["G", "ळ"],
+  ["A", "।"],
+  ["B", "ठ"],
+  ["C", "ब्"],
+  ["V", "ट"],
+  ["Z", "र्"],
+  // Core consonants & vowels
+  ["d", "क"],
+  ["[k", "ख"],
+  ["[", "ख्"],
+  ["x", "ग"],
+  ["?k", "घ"],
+  ["³", "ङ"],
+  ["p", "च"],
+  ["N", "छ"],
+  ["t", "ज"],
+  ["Ö", "झ"],
+  ["¥", "ञ"],
+  ["V", "ट"],
+  ["B", "ठ"],
+  ["M", "ड"],
+  ["<", "ढ"],
+  [".k", "ण"],
+  [".", "ण्"],
+  ["r", "त"],
+  ["Fk", "थ"],
+  ["n", "द"],
+  ["/k", "ध"],
+  ["/", "ध्"],
+  ["u", "न"],
+  ["i", "प"],
+  ["Q", "फ"],
+  ["c", "ब"],
+  ["Hk", "भ"],
+  ["e", "म"],
+  [";", "य"],
+  ["j", "र"],
+  ["y", "ल"],
+  ["o", "व"],
+  ["'k", "श"],
+  ["'", "श्"],
+  ["\"k", "ष"],
+  ["\"", "ष्"],
+  ["l", "स"],
+  ["g", "ह"],
+  ["k", "ा"],
+  ["h", "ी"],
+  ["q", "ु"],
+  ["w", "ू"],
+  ["`", "ृ"],
+  ["a", "ं"],
+  ["¡", "ँ"],
+  ["vks", "ओ"],
+  ["vkS", "औ"],
+  ["vk", "आ"],
+  ["v", "अ"],
+  ["bZ", "ई"],
+  ["b", "इ"],
+  ["m", "उ"],
+  ["Å", "ऊ"],
+  [",s", "ऐ"],
+  [",", "ए"],
+  ["_", "ऋ"],
+  ["0", "०"],
+  ["1", "१"],
+  ["2", "२"],
+  ["3", "३"],
+  ["4", "४"],
+  ["5", "५"],
+  ["6", "६"],
+  ["7", "७"],
+  ["8", "८"],
+  ["9", "९"],
+];
+
+export function krutiDevToUnicode(input: string): string {
+  if (!input) return "";
+  let text = input;
+
+  // Handle Kruti Dev pre-positioned short 'i' matra ('f')
+  text = text.replace(/f([\w\['".;\/]+?)/g, "$1ि");
+
+  for (const [kruti, unicode] of KRUTIDEV_REPLACEMENTS) {
+    if (!kruti || !text.includes(kruti)) continue;
+    text = text.split(kruti).join(unicode);
+  }
+
+  // Reorder matra 'ि' placed before consonant cluster in legacy text
+  text = text.replace(/ि([क-ह]्)*([क-ह])/g, "$1$2ि");
+
+  // Clean up duplicate matras and common reph reordering
+  text = text.replace(/([ाीुूृेैोौंँ])र्/g, "र्$1");
+  text = text.replace(/्ा/g, "");
+  text = text.replace(/ाे/g, "ो");
+  text = text.replace(/ाै/g, "ौ");
+  text = text.replace(/अा/g, "आ");
+
+  return text;
+}
