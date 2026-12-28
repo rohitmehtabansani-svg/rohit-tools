@@ -6,7 +6,6 @@ import {
   type WalletTxItem,
 } from "@/components/dashboard/WalletClient";
 import { requireUser } from "@/lib/auth/guards";
-import { getPublicSettings } from "@/lib/services/server-catalog";
 import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -25,16 +24,17 @@ const DEFAULT_UPI: UpiConfig = {
 
 export default async function WalletPage() {
   const user = await requireUser("/wallet");
-  const [supabase, settings] = await Promise.all([createClient(), getPublicSettings()]);
+  const supabase = await createClient();
 
   let balance = 0;
   let lifetimeCredited = 0;
   let lifetimeDebited = 0;
   let transactions: WalletTxItem[] = [];
   let rechargeRequests: RechargeRequestItem[] = [];
+  let settings: Record<string, Record<string, unknown>> = {};
 
   if (supabase) {
-    const [walletRes, txRes, reqRes] = await Promise.all([
+    const [walletRes, txRes, reqRes, settingsRes] = await Promise.all([
       supabase
         .from("user_wallets")
         .select("balance_credits, lifetime_credited, lifetime_debited")
@@ -52,6 +52,10 @@ export default async function WalletPage() {
         .eq("user_id", user.userId)
         .order("created_at", { ascending: false })
         .limit(30),
+      supabase
+        .from("admin_settings")
+        .select("key, value")
+        .in("key", ["upi_config", "wallet_redemption_enabled"]),
     ]);
 
     balance = walletRes.data?.balance_credits ?? 0;
@@ -59,6 +63,9 @@ export default async function WalletPage() {
     lifetimeDebited = walletRes.data?.lifetime_debited ?? 0;
     transactions = (txRes.data as WalletTxItem[]) ?? [];
     rechargeRequests = (reqRes.data as RechargeRequestItem[]) ?? [];
+    for (const row of settingsRes.data ?? []) {
+      settings[row.key] = (row.value as Record<string, unknown>) ?? {};
+    }
   }
 
   const redemptionCfg = settings.wallet_redemption_enabled as { enabled?: boolean } | undefined;

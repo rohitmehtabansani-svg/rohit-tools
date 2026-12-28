@@ -35,6 +35,7 @@ export async function PATCH(request: Request) {
 
   revalidateTag("catalog", { expire: 0 });
   revalidatePath("/", "layout");
+  revalidatePath("/admin");
   revalidatePath("/services");
   revalidatePath("/pricing");
   revalidatePath("/dashboard");

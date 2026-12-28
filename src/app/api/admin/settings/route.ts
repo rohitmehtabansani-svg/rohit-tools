@@ -41,6 +41,7 @@ export async function PUT(request: Request) {
 
   revalidateTag("settings", { expire: 0 });
   revalidatePath("/", "layout");
+  revalidatePath("/admin");
   revalidatePath("/wallet");
   revalidatePath("/pricing");
   revalidatePath("/privacy");

@@ -1,17 +1,17 @@
 import { AdminConsoleClient } from "@/components/admin/AdminConsoleClient";
 import { requireAdmin } from "@/lib/auth/guards";
-import { getPublicCatalog, getPublicSettings } from "@/lib/services/server-catalog";
+import { DEFAULT_SERVICES } from "@/lib/services/catalog";
+import type { PlatformService } from "@/lib/services/types";
 import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminPage() {
   const admin = await requireAdmin();
-  const [supabase, { services }, settings] = await Promise.all([
-    createClient(),
-    getPublicCatalog(),
-    getPublicSettings(),
-  ]);
+  const supabase = await createClient();
+
+  let services: PlatformService[] = DEFAULT_SERVICES;
+  let settings: Record<string, Record<string, unknown>> = {};
 
   let profiles: Array<{
     id: string;
@@ -73,7 +73,7 @@ export default async function AdminPage() {
   }> = [];
 
   if (supabase) {
-    const [profRes, rolesRes, walletsRes, projCountRes, tplRes, gcRes, txRes, supRes, rechRes] =
+    const [profRes, rolesRes, walletsRes, projCountRes, tplRes, gcRes, txRes, supRes, rechRes, svcsRes, settingsRes] =
       await Promise.all([
         supabase
           .from("profiles")
@@ -107,7 +107,47 @@ export default async function AdminPage() {
           .select("id, user_id, amount_inr, credits_requested, utr_number, payer_note, status, admin_notes, created_at")
           .order("created_at", { ascending: false })
           .limit(100),
+        supabase
+          .from("services")
+          .select("*, service_categories(slug, name)")
+          .order("sort_order", { ascending: true }),
+        supabase.from("admin_settings").select("key, value"),
       ]);
+
+    if (svcsRes.data?.length) {
+      services = svcsRes.data.map((row) => {
+        const cat = Array.isArray(row.service_categories)
+          ? row.service_categories[0]
+          : row.service_categories;
+        return {
+          id: row.id,
+          slug: row.slug,
+          category_id: row.category_id,
+          category_slug: cat?.slug ?? undefined,
+          category_name: cat?.name ?? undefined,
+          name: row.name,
+          short_description: row.short_description,
+          description: row.description,
+          icon: row.icon,
+          thumbnail_url: row.thumbnail_url,
+          status: row.status,
+          pricing_model: row.pricing_model,
+          credit_cost: row.credit_cost,
+          is_featured: row.is_featured,
+          sort_order: row.sort_order,
+          usage_count: Number(row.usage_count ?? 0),
+          config: (row.config as Record<string, unknown>) ?? {},
+        };
+      });
+    }
+
+    if (settingsRes.data?.length) {
+      const map: Record<string, Record<string, unknown>> = {};
+      for (const row of settingsRes.data) {
+        map[row.key] = (row.value as Record<string, unknown>) ?? {};
+      }
+      settings = map;
+    }
 
     const roleMap = new Map<string, string[]>();
     for (const r of rolesRes.data ?? []) {
