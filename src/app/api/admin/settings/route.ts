@@ -1,3 +1,4 @@
+import { revalidatePath, revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/auth/guards";
 import { createClient } from "@/lib/supabase/server";
@@ -38,5 +39,11 @@ export async function PUT(request: Request) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
+  revalidateTag("settings", { expire: 0 });
+  revalidatePath("/", "layout");
+  revalidatePath("/wallet");
+  revalidatePath("/pricing");
+  revalidatePath("/privacy");
+  revalidatePath("/terms");
   return NextResponse.json({ setting: data });
 }

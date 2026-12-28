@@ -42,7 +42,7 @@ export function DashboardShell({
           <BrandLogo compact />
         </div>
 
-        <nav className="flex-1 p-3 flex lg:flex-col gap-1 overflow-x-auto">
+        <nav className="flex-1 p-2.5 lg:p-3 flex flex-wrap lg:flex-col gap-1">
           {USER_LINKS.map((item) => {
             const Icon = item.icon;
             const active =
@@ -53,7 +53,7 @@ export function DashboardShell({
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex items-center gap-2.5 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition ${
+                className={`flex items-center gap-2 whitespace-nowrap rounded-lg px-2.5 lg:px-3 py-1.5 lg:py-2 text-xs lg:text-sm font-medium transition ${
                   active
                     ? "bg-blue-50 text-blue-700"
                     : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
@@ -67,7 +67,7 @@ export function DashboardShell({
           {isAdmin && (
             <Link
               href="/admin"
-              className="flex items-center gap-2.5 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 transition mt-0 lg:mt-2"
+              className="flex items-center gap-2 whitespace-nowrap rounded-lg px-2.5 lg:px-3 py-1.5 lg:py-2 text-xs lg:text-sm font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 transition mt-0 lg:mt-2"
             >
               <ShieldCheck className="h-4 w-4 shrink-0" />
               Admin Panel

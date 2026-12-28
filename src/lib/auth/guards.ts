@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { AppRole } from "@/lib/services/types";
@@ -14,7 +15,8 @@ export interface AuthenticatedContext {
   isSuperAdmin: boolean;
 }
 
-export async function getSessionUser(): Promise<AuthenticatedContext | null> {
+// Per-request deduplicated auth lookup (prevents double Supabase round-trips in one render)
+export const getSessionUser = cache(async (): Promise<AuthenticatedContext | null> => {
   const supabase = await createClient();
   if (!supabase) return null;
 
@@ -56,7 +58,7 @@ export async function getSessionUser(): Promise<AuthenticatedContext | null> {
     isAdmin,
     isSuperAdmin,
   };
-}
+});
 
 export async function requireUser(nextPath = "/dashboard"): Promise<AuthenticatedContext> {
   const user = await getSessionUser();
