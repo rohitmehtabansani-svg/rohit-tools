@@ -1,12 +1,14 @@
 "use client";
 
-import React, { useState, useTransition } from "react";
+import React, { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
 import {
   ArrowLeft,
+  Check,
   ChevronDown,
   ChevronUp,
+  Copy,
   Download,
   Languages,
   Loader2,
@@ -16,6 +18,7 @@ import {
   Save,
   Settings2,
   Trash2,
+  X,
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
@@ -69,8 +72,51 @@ export function ShokSandeshStudio({
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [krutiInput, setKrutiInput] = useState("");
   const [krutiOutput, setKrutiOutput] = useState("");
+  const [showHindiHelper, setShowHindiHelper] = useState(false);
+  const [enInput, setEnInput] = useState("");
+  const [hiOutput, setHiOutput] = useState("");
+  const [isTranslating, setIsTranslating] = useState(false);
+  const [copiedHindi, setCopiedHindi] = useState(false);
   const [isExportingPdf, setIsExportingPdf] = useState(false);
   const [isSaving, startSaving] = useTransition();
+
+  useEffect(() => {
+    if (!showHindiHelper) return;
+    const trimmed = enInput.trim();
+    if (!trimmed) {
+      setHiOutput("");
+      return;
+    }
+    const timer = setTimeout(async () => {
+      setIsTranslating(true);
+      try {
+        const res = await fetch(
+          `/api/utils/transliterate?text=${encodeURIComponent(enInput)}`
+        );
+        if (res.ok) {
+          const payload = await res.json();
+          setHiOutput(payload.result ?? "");
+        }
+      } catch {
+        // silent fallback
+      } finally {
+        setIsTranslating(false);
+      }
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [enInput, showHindiHelper]);
+
+  const handleCopyHindi = async () => {
+    if (!hiOutput.trim()) return;
+    try {
+      await navigator.clipboard.writeText(hiOutput);
+      setCopiedHindi(true);
+      toast.success("हिंदी टेक्स्ट कॉपी हो गया! अब किसी भी बॉक्स में Paste करें।");
+      setTimeout(() => setCopiedHindi(false), 1800);
+    } catch {
+      toast.error("कॉपी नहीं हो सका, टेक्स्ट सिलेक्ट करके Ctrl+C करें।");
+    }
+  };
 
   const updateData = <K extends keyof ShokSandeshData>(key: K, value: ShokSandeshData[K]) => {
     setData((prev) => ({ ...prev, [key]: value }));
@@ -241,6 +287,16 @@ export function ShokSandeshStudio({
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
+            <Button
+              variant={showHindiHelper ? "default" : "outline"}
+              size="sm"
+              onClick={() => setShowHindiHelper((v) => !v)}
+              className={showHindiHelper ? "bg-emerald-600 hover:bg-emerald-700 text-white" : "border-emerald-300 text-emerald-700 hover:bg-emerald-50"}
+            >
+              <Languages className="h-3.5 w-3.5" />
+              <span className="font-hindi">EN → हिं</span>
+            </Button>
+
             {/* Quick Cards per Sheet */}
             <div className="hidden sm:flex items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5">
               {([4, 2, 1] as CardsPerPage[]).map((count) => (
@@ -281,6 +337,68 @@ export function ShokSandeshStudio({
             </Button>
           </div>
         </header>
+
+        {/* Top Quick English → Hindi Typing & Copy Bar */}
+        {showHindiHelper && (
+          <div className="border-b border-emerald-200 bg-emerald-50/90 px-4 py-3">
+            <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-stretch md:items-center gap-2.5">
+              <div className="flex-1 flex flex-col sm:flex-row gap-2">
+                <Input
+                  value={enInput}
+                  onChange={(e) => setEnInput(e.target.value)}
+                  placeholder="English mein likhein (jaise: sv. ram prasad yadav, dashgatra)"
+                  className="h-9 text-sm bg-white border-emerald-200 flex-1"
+                  autoFocus
+                />
+                <div className="flex-1 flex items-center gap-2 rounded-lg border border-emerald-300 bg-white px-3 h-9 min-w-0">
+                  <span className="font-hindi text-sm font-medium text-slate-900 truncate flex-1">
+                    {isTranslating ? (
+                      <span className="text-slate-400 text-xs">बदल रहा है...</span>
+                    ) : hiOutput ? (
+                      hiOutput
+                    ) : (
+                      <span className="text-slate-400 text-xs">हिंदी टेक्स्ट यहाँ दिखेगा...</span>
+                    )}
+                  </span>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={handleCopyHindi}
+                  disabled={!hiOutput.trim()}
+                  className="bg-emerald-600 hover:bg-emerald-700 text-white h-9"
+                >
+                  {copiedHindi ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                  {copiedHindi ? "कॉपी हुआ!" : "Copy हिंदी"}
+                </Button>
+                {enInput && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      setEnInput("");
+                      setHiOutput("");
+                    }}
+                    className="h-9 bg-white"
+                  >
+                    Clear
+                  </Button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setShowHindiHelper(false)}
+                  className="p-1.5 text-slate-500 hover:text-slate-900 cursor-pointer"
+                  aria-label="Close"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Simple Split Layout */}
         <div className="flex-1 grid grid-cols-1 lg:grid-cols-[390px_1fr] min-h-0">
