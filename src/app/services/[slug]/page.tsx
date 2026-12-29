@@ -8,6 +8,15 @@ import {
   type InitialProjectPayload,
 } from "@/components/shok-sandesh/ShokSandeshStudio";
 import { SchoolFeeStudio } from "@/components/school-fee/SchoolFeeStudio";
+import { IdCardStudio } from "@/components/tools/IdCardStudio";
+import { VisitingCardStudio } from "@/components/tools/VisitingCardStudio";
+import { ResumeStudio } from "@/components/tools/ResumeStudio";
+import { CertificateStudio } from "@/components/tools/CertificateStudio";
+import { InvitationCardStudio } from "@/components/tools/InvitationCardStudio";
+import { DocumentGeneratorStudio } from "@/components/tools/DocumentGeneratorStudio";
+import { PassportPhotoStudio } from "@/components/tools/PassportPhotoStudio";
+import { PhotoEditorStudio } from "@/components/tools/PhotoEditorStudio";
+import { PdfToolsStudio } from "@/components/tools/PdfToolsStudio";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -79,6 +88,33 @@ export default async function ServiceDetailPage({
   // Modular Service Dispatch: School Fee Card & Fee Receipt Maker
   if (slug === "school-fee-receipt-maker") {
     return <SchoolFeeStudio isAuthenticated={Boolean(session)} />;
+  }
+  if (slug === "id-card-maker") {
+    return <IdCardStudio isAuthenticated={Boolean(session)} />;
+  }
+  if (slug === "visiting-card-maker") {
+    return <VisitingCardStudio isAuthenticated={Boolean(session)} />;
+  }
+  if (slug === "resume-maker") {
+    return <ResumeStudio isAuthenticated={Boolean(session)} />;
+  }
+  if (slug === "certificate-maker") {
+    return <CertificateStudio isAuthenticated={Boolean(session)} />;
+  }
+  if (slug === "invitation-card-maker") {
+    return <InvitationCardStudio isAuthenticated={Boolean(session)} />;
+  }
+  if (slug === "document-generator") {
+    return <DocumentGeneratorStudio isAuthenticated={Boolean(session)} />;
+  }
+  if (slug === "passport-photo-maker") {
+    return <PassportPhotoStudio isAuthenticated={Boolean(session)} />;
+  }
+  if (slug === "photo-editing-tools") {
+    return <PhotoEditorStudio isAuthenticated={Boolean(session)} />;
+  }
+  if (slug === "pdf-tools") {
+    return <PdfToolsStudio isAuthenticated={Boolean(session)} />;
   }
 
   // Future Phase Service Preview Page (registered in SERVICE_REGISTRY)
