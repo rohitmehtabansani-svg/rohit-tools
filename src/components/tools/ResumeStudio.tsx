@@ -27,6 +27,10 @@ interface ExpRow {
 
 export function ResumeStudio({ isAuthenticated }: { isAuthenticated: boolean }) {
   const [theme, setTheme] = useState<ResumeTheme>("modern-blue");
+  const [lang, setLang] = useState<"en" | "hi">("en");
+  const [accentColor, setAccentColor] = useState("#1e3a8a");
+  const [certifications, setCertifications] = useState("DCA (Diploma in Computer Applications) — 2023");
+  const [hobbies, setHobbies] = useState("Reading, Computer Learning, Music");
   const [fullName, setFullName] = useState("ROHIT KUMAR");
   const [headline, setHeadline] = useState("Computer Operator & Office Assistant");
   const [phone, setPhone] = useState("+91 98XXXXXX01");
@@ -56,7 +60,33 @@ export function ResumeStudio({ isAuthenticated }: { isAuthenticated: boolean }) 
     r.readAsDataURL(file);
   };
 
-  const accent = theme === "classic-bw" ? "#111827" : "#1e3a8a";
+  const accent = theme === "classic-bw" ? "#111827" : accentColor;
+  const labels =
+    lang === "hi"
+      ? {
+          objective: "उद्देश्य (Objective)",
+          education: "शैक्षणिक योग्यता",
+          experience: "कार्य अनुभव",
+          skills: "तकनीकी कौशल",
+          languages: "भाषाएँ",
+          certs: "प्रमाण-पत्र / उपलब्धियाँ",
+          personal: "व्यक्तिगत विवरण",
+          hobbies: "रुचि (Hobbies)",
+          declaration: "घोषणा",
+          declText: "मैं घोषणा करता/करती हूँ कि ऊपर दी गई सभी जानकारी मेरी जानकारी के अनुसार पूर्णतः सत्य है।",
+        }
+      : {
+          objective: "Career Objective",
+          education: "Educational Qualification",
+          experience: "Work Experience",
+          skills: "Technical Skills",
+          languages: "Languages Known",
+          certs: "Certifications & Achievements",
+          personal: "Personal Details",
+          hobbies: "Hobbies & Interests",
+          declaration: "Declaration",
+          declText: "I hereby declare that the above information is true and correct to the best of my knowledge.",
+        };
 
   const renderResume = () => (
     <div
@@ -156,14 +186,14 @@ export function ResumeStudio({ isAuthenticated }: { isAuthenticated: boolean }) 
 
           <section>
             <h2 className="text-xs font-bold uppercase tracking-wider pb-1 border-b mb-2" style={{ color: accent, borderColor: `${accent}44` }}>
-              Career Objective
+              {labels.objective}
             </h2>
             <p className="text-xs leading-relaxed text-slate-700">{summary}</p>
           </section>
 
           <section>
             <h2 className="text-xs font-bold uppercase tracking-wider pb-1 border-b mb-2" style={{ color: accent, borderColor: `${accent}44` }}>
-              Educational Qualification
+              {labels.education}
             </h2>
             <table className="w-full text-xs border-collapse border border-slate-300">
               <thead className="bg-slate-100">
@@ -221,18 +251,37 @@ export function ResumeStudio({ isAuthenticated }: { isAuthenticated: boolean }) 
             </section>
           </div>
 
-          <section>
-            <h2 className="text-xs font-bold uppercase tracking-wider pb-1 border-b mb-2" style={{ color: accent, borderColor: `${accent}44` }}>
-              Personal Details
-            </h2>
-            <p className="text-xs text-slate-700 whitespace-pre-line leading-relaxed">{personalDetails}</p>
-          </section>
+          {certifications.trim() && (
+            <section>
+              <h2 className="text-xs font-bold uppercase tracking-wider pb-1 border-b mb-2" style={{ color: accent, borderColor: `${accent}44` }}>
+                {labels.certs}
+              </h2>
+              <p className="text-xs text-slate-700 whitespace-pre-line">{certifications}</p>
+            </section>
+          )}
 
-          <section className="pt-6">
+          <div className="grid grid-cols-2 gap-6">
+            <section>
+              <h2 className="text-xs font-bold uppercase tracking-wider pb-1 border-b mb-2" style={{ color: accent, borderColor: `${accent}44` }}>
+                {labels.personal}
+              </h2>
+              <p className="text-xs text-slate-700 whitespace-pre-line leading-relaxed">{personalDetails}</p>
+            </section>
+            {hobbies.trim() && (
+              <section>
+                <h2 className="text-xs font-bold uppercase tracking-wider pb-1 border-b mb-2" style={{ color: accent, borderColor: `${accent}44` }}>
+                  {labels.hobbies}
+                </h2>
+                <p className="text-xs text-slate-700">{hobbies}</p>
+              </section>
+            )}
+          </div>
+
+          <section className="pt-4">
             <h2 className="text-xs font-bold uppercase tracking-wider pb-1 border-b mb-2" style={{ color: accent, borderColor: `${accent}44` }}>
-              Declaration
+              {labels.declaration}
             </h2>
-            <p className="text-xs text-slate-700">I hereby declare that the above information is true and correct to the best of my knowledge.</p>
+            <p className="text-xs text-slate-700">{labels.declText}</p>
             <div className="flex justify-between mt-10 text-xs font-bold">
               <span>Place: ___________ &nbsp;&nbsp; Date: ___________</span>
               <span>({fullName})</span>
@@ -254,13 +303,20 @@ export function ResumeStudio({ isAuthenticated }: { isAuthenticated: boolean }) 
 
         <div className="flex-1 grid grid-cols-1 lg:grid-cols-[400px_1fr]">
           <aside className="bg-white border-r border-slate-200 p-4 space-y-3 overflow-y-auto lg:h-[calc(100vh-3.5rem)] lg:sticky lg:top-14">
-            <div>
-              <Label className="text-xs">Template</Label>
-              <Select className="h-9 text-xs mt-1" value={theme} onChange={(e) => setTheme(e.target.value as ResumeTheme)}>
-                <option value="modern-blue">Modern Blue Header</option>
+            <div className="grid grid-cols-2 gap-2">
+              <Select className="h-8 text-xs" value={theme} onChange={(e) => setTheme(e.target.value as ResumeTheme)}>
+                <option value="modern-blue">Modern Header</option>
                 <option value="classic-bw">Classic B&W (ATS)</option>
                 <option value="sidebar-dark">Dark Sidebar Pro</option>
               </Select>
+              <Select className="h-8 text-xs" value={lang} onChange={(e) => setLang(e.target.value as "en" | "hi")}>
+                <option value="en">English Headings</option>
+                <option value="hi">हिंदी Headings</option>
+              </Select>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium text-slate-600">Accent Color</span>
+              <input type="color" value={accentColor} onChange={(e) => setAccentColor(e.target.value)} className="h-7 w-10 rounded border border-slate-200 cursor-pointer" />
             </div>
             <div><Label className="text-xs">Full Name</Label><Input className="font-hindi h-8 text-xs mt-1" value={fullName} onChange={(e) => setFullName(e.target.value)} /></div>
             <div><Label className="text-xs">Job Title / Headline</Label><Input className="h-8 text-xs mt-1" value={headline} onChange={(e) => setHeadline(e.target.value)} /></div>
@@ -272,6 +328,8 @@ export function ResumeStudio({ isAuthenticated }: { isAuthenticated: boolean }) 
             <div><Label className="text-xs">Objective / Summary</Label><Textarea rows={3} className="text-xs mt-1" value={summary} onChange={(e) => setSummary(e.target.value)} /></div>
             <div><Label className="text-xs">Skills (comma separated)</Label><Textarea rows={2} className="text-xs mt-1" value={skills} onChange={(e) => setSkills(e.target.value)} /></div>
             <div><Label className="text-xs">Languages</Label><Input className="h-8 text-xs mt-1" value={languages} onChange={(e) => setLanguages(e.target.value)} /></div>
+            <div><Label className="text-xs">Certifications / Achievements</Label><Textarea rows={2} className="text-xs mt-1" value={certifications} onChange={(e) => setCertifications(e.target.value)} /></div>
+            <div><Label className="text-xs">Hobbies / Interests</Label><Input className="h-8 text-xs mt-1" value={hobbies} onChange={(e) => setHobbies(e.target.value)} /></div>
             <div><Label className="text-xs">Personal Details</Label><Textarea rows={3} className="text-xs mt-1" value={personalDetails} onChange={(e) => setPersonalDetails(e.target.value)} /></div>
             <div><Label className="text-xs">Photo (Optional)</Label><input type="file" accept="image/*" onChange={(e) => handlePhoto(e.target.files?.[0] ?? null)} className="block w-full text-[11px] mt-1" /></div>
 
