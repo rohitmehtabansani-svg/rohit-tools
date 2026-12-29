@@ -7,6 +7,7 @@ import {
   type SchoolCardsPerPage,
   type SchoolFeeData,
   type SchoolFeeTheme,
+  type SchoolPageOrientation,
 } from "@/lib/school-fee/types";
 
 function DefaultSchoolCrest({ color }: { color: string }) {
@@ -28,13 +29,26 @@ function FeeCardUnit({
   data,
   theme,
   cardsPerPage,
+  orientation,
 }: {
   data: SchoolFeeData;
   theme: SchoolFeeTheme;
   cardsPerPage: SchoolCardsPerPage;
+  orientation: SchoolPageOrientation;
 }) {
   const c = THEME_COLORS[theme];
-  const scale = cardsPerPage === 1 ? 1.0 : cardsPerPage === 2 ? 0.68 : 0.49;
+  const scale =
+    orientation === "landscape"
+      ? cardsPerPage === 1
+        ? 0.72
+        : cardsPerPage === 2
+          ? 0.66
+          : 0.43
+      : cardsPerPage === 1
+        ? 1.0
+        : cardsPerPage === 2
+          ? 0.68
+          : 0.49;
   const pt = (v: number) => `${(v * scale).toFixed(2)}pt`;
   const mm = (v: number) => `${(v * scale).toFixed(2)}mm`;
 
@@ -401,13 +415,26 @@ function FeeReceiptUnit({
   data,
   theme,
   cardsPerPage,
+  orientation,
 }: {
   data: SchoolFeeData;
   theme: SchoolFeeTheme;
   cardsPerPage: SchoolCardsPerPage;
+  orientation: SchoolPageOrientation;
 }) {
   const c = THEME_COLORS[theme];
-  const scale = cardsPerPage === 1 ? 1.0 : cardsPerPage === 2 ? 0.68 : 0.49;
+  const scale =
+    orientation === "landscape"
+      ? cardsPerPage === 1
+        ? 0.72
+        : cardsPerPage === 2
+          ? 0.66
+          : 0.43
+      : cardsPerPage === 1
+        ? 1.0
+        : cardsPerPage === 2
+          ? 0.68
+          : 0.49;
   const pt = (v: number) => `${(v * scale).toFixed(2)}pt`;
   const mm = (v: number) => `${(v * scale).toFixed(2)}mm`;
 
@@ -641,18 +668,26 @@ export function SchoolFeeA4Sheet({
   data,
   theme,
   cardsPerPage,
+  orientation = "portrait",
   className = "",
 }: {
   data: SchoolFeeData;
   theme: SchoolFeeTheme;
   cardsPerPage: SchoolCardsPerPage;
+  orientation?: SchoolPageOrientation;
   className?: string;
 }) {
+  const isLandscape = orientation === "landscape";
+  const sheetWidth = isLandscape ? "297mm" : "210mm";
+  const sheetHeight = isLandscape ? "210mm" : "297mm";
+
   const gridStyle: React.CSSProperties =
     cardsPerPage === 1
       ? { gridTemplateColumns: "1fr", gridTemplateRows: "1fr", padding: "5mm", gap: "0mm" }
       : cardsPerPage === 2
-        ? { gridTemplateColumns: "1fr", gridTemplateRows: "1fr 1fr", padding: "5mm", gap: "6mm" }
+        ? isLandscape
+          ? { gridTemplateColumns: "1fr 1fr", gridTemplateRows: "1fr", padding: "5mm", gap: "6mm" }
+          : { gridTemplateColumns: "1fr", gridTemplateRows: "1fr 1fr", padding: "5mm", gap: "6mm" }
         : { gridTemplateColumns: "1fr 1fr", gridTemplateRows: "1fr 1fr", padding: "4mm", gap: "5mm" };
 
   return (
@@ -660,8 +695,8 @@ export function SchoolFeeA4Sheet({
       className={`a4-print-sheet ${className}`}
       style={{
         position: "relative",
-        width: "210mm",
-        height: "297mm",
+        width: sheetWidth,
+        height: sheetHeight,
         display: "grid",
         backgroundColor: "#ffffff",
         boxSizing: "border-box",
@@ -672,39 +707,51 @@ export function SchoolFeeA4Sheet({
       {Array.from({ length: cardsPerPage }).map((_, i) => (
         <div key={i} style={{ minWidth: 0, minHeight: 0, width: "100%", height: "100%" }}>
           {data.mode === "fee-card" ? (
-            <FeeCardUnit data={data} theme={theme} cardsPerPage={cardsPerPage} />
+            <FeeCardUnit
+              data={data}
+              theme={theme}
+              cardsPerPage={cardsPerPage}
+              orientation={orientation}
+            />
           ) : (
-            <FeeReceiptUnit data={data} theme={theme} cardsPerPage={cardsPerPage} />
+            <FeeReceiptUnit
+              data={data}
+              theme={theme}
+              cardsPerPage={cardsPerPage}
+              orientation={orientation}
+            />
           )}
         </div>
       ))}
 
-      {data.showCutMarks && cardsPerPage >= 2 && (
-        <div
-          style={{
-            position: "absolute",
-            left: 0,
-            right: 0,
-            top: "148.5mm",
-            borderTop: "0.25mm dashed #94a3b8",
-            pointerEvents: "none",
-            zIndex: 20,
-          }}
-        />
-      )}
-      {data.showCutMarks && cardsPerPage === 4 && (
-        <div
-          style={{
-            position: "absolute",
-            top: 0,
-            bottom: 0,
-            left: "105mm",
-            borderLeft: "0.25mm dashed #94a3b8",
-            pointerEvents: "none",
-            zIndex: 20,
-          }}
-        />
-      )}
+      {data.showCutMarks &&
+        ((cardsPerPage === 2 && !isLandscape) || cardsPerPage === 4) && (
+          <div
+            style={{
+              position: "absolute",
+              left: 0,
+              right: 0,
+              top: isLandscape ? "105mm" : "148.5mm",
+              borderTop: "0.25mm dashed #94a3b8",
+              pointerEvents: "none",
+              zIndex: 20,
+            }}
+          />
+        )}
+      {data.showCutMarks &&
+        ((cardsPerPage === 2 && isLandscape) || cardsPerPage === 4) && (
+          <div
+            style={{
+              position: "absolute",
+              top: 0,
+              bottom: 0,
+              left: isLandscape ? "148.5mm" : "105mm",
+              borderLeft: "0.25mm dashed #94a3b8",
+              pointerEvents: "none",
+              zIndex: 20,
+            }}
+          />
+        )}
     </div>
   );
 }

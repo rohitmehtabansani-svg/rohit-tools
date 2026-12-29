@@ -1,6 +1,7 @@
 export type SchoolFeeMode = "fee-card" | "fee-receipt";
 export type SchoolFeeTheme = "navy" | "bw" | "maroon" | "green";
 export type SchoolCardsPerPage = 1 | 2 | 4;
+export type SchoolPageOrientation = "portrait" | "landscape";
 
 export interface FeeParticularRow {
   id: string;

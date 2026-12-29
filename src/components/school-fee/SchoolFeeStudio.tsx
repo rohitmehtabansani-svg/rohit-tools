@@ -32,6 +32,7 @@ import {
   type SchoolFeeData,
   type SchoolFeeMode,
   type SchoolFeeTheme,
+  type SchoolPageOrientation,
 } from "@/lib/school-fee/types";
 import { validateImageUpload } from "@/lib/security/upload";
 import { SchoolFeeA4Sheet } from "./SchoolFeeCanvas";
@@ -39,6 +40,7 @@ import { SchoolFeeA4Sheet } from "./SchoolFeeCanvas";
 export function SchoolFeeStudio({ isAuthenticated }: { isAuthenticated: boolean }) {
   const [data, setData] = useState<SchoolFeeData>(DEFAULT_SCHOOL_FEE_DATA);
   const [theme, setTheme] = useState<SchoolFeeTheme>("navy");
+  const [orientation, setOrientation] = useState<SchoolPageOrientation>("portrait");
   const [cardsPerPage, setCardsPerPage] = useState<SchoolCardsPerPage>(1);
   const [zoom, setZoom] = useState(0.62);
   const [showMore, setShowMore] = useState(false);
@@ -121,7 +123,7 @@ export function SchoolFeeStudio({ isAuthenticated }: { isAuthenticated: boolean 
           title: `${data.schoolName || "School"} - ${data.mode === "fee-card" ? "Fee Card" : "Fee Receipt"}`,
           status: "draft",
           data,
-          layoutConfig: { theme, cardsPerPage },
+          layoutConfig: { theme, cardsPerPage, orientation },
         }),
       });
       if (!res.ok) {
@@ -141,14 +143,18 @@ export function SchoolFeeStudio({ isAuthenticated }: { isAuthenticated: boolean 
     setTimeout(() => setCopiedHindi(false), 1800);
   };
 
+  const isLandscape = orientation === "landscape";
+  const sheetW = isLandscape ? "297mm" : "210mm";
+  const sheetH = isLandscape ? "210mm" : "297mm";
+
   return (
     <>
-      {/* Override print page to exact A4 Portrait (210 x 297 mm) for Fee Card & Receipt */}
+      {/* Dynamic A4 Portrait / Landscape print page override */}
       <style media="print">{`
-        @page { size: A4 portrait !important; margin: 0mm !important; }
+        @page { size: A4 ${orientation} !important; margin: 0mm !important; }
         html, body, .print-only-root, .a4-print-sheet {
-          width: 210mm !important;
-          height: 297mm !important;
+          width: ${sheetW} !important;
+          height: ${sheetH} !important;
         }
       `}</style>
 
@@ -270,22 +276,54 @@ export function SchoolFeeStudio({ isAuthenticated }: { isAuthenticated: boolean 
               </button>
             </div>
 
-            {/* Color Theme Picker */}
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-hindi text-xs font-semibold text-slate-600">रंग चुनें:</span>
-              <div className="flex gap-1.5">
-                {(Object.keys(THEME_COLORS) as SchoolFeeTheme[]).map((key) => (
-                  <button
-                    key={key}
-                    type="button"
-                    onClick={() => setTheme(key)}
-                    title={THEME_COLORS[key].name}
-                    className={`h-7 w-7 rounded-full border-2 cursor-pointer transition ${
-                      theme === key ? "border-blue-500 scale-110" : "border-slate-200"
-                    }`}
-                    style={{ backgroundColor: THEME_COLORS[key].primary }}
-                  />
-                ))}
+            {/* Color Theme & Orientation Picker */}
+            <div className="space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-hindi text-xs font-semibold text-slate-600">पेज ओरिएंटेशन:</span>
+                <div className="flex items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5">
+                  {(
+                    [
+                      { value: "portrait", label: "Portrait (खड़ा)" },
+                      { value: "landscape", label: "Landscape (आड़ा)" },
+                    ] as const
+                  ).map((opt) => (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => {
+                        setOrientation(opt.value);
+                        if (opt.value === "landscape" && cardsPerPage === 1) {
+                          setCardsPerPage(2);
+                        }
+                      }}
+                      className={`font-hindi px-2.5 py-1 text-[11px] font-semibold rounded-md cursor-pointer transition ${
+                        orientation === opt.value
+                          ? "bg-white text-blue-700 shadow-sm border border-slate-200"
+                          : "text-slate-600 hover:text-slate-900"
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-hindi text-xs font-semibold text-slate-600">रंग चुनें:</span>
+                <div className="flex gap-1.5">
+                  {(Object.keys(THEME_COLORS) as SchoolFeeTheme[]).map((key) => (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => setTheme(key)}
+                      title={THEME_COLORS[key].name}
+                      className={`h-7 w-7 rounded-full border-2 cursor-pointer transition ${
+                        theme === key ? "border-blue-500 scale-110" : "border-slate-200"
+                      }`}
+                      style={{ backgroundColor: THEME_COLORS[key].primary }}
+                    />
+                  ))}
+                </div>
               </div>
             </div>
 
@@ -298,6 +336,7 @@ export function SchoolFeeStudio({ isAuthenticated }: { isAuthenticated: boolean 
                   onClick={() => {
                     setData(DEFAULT_SCHOOL_FEE_DATA);
                     setTheme("navy");
+                    setOrientation("portrait");
                     setCardsPerPage(1);
                   }}
                   className="inline-flex items-center gap-1 text-[11px] text-slate-500 hover:text-blue-600 cursor-pointer"
@@ -475,12 +514,14 @@ export function SchoolFeeStudio({ isAuthenticated }: { isAuthenticated: boolean 
             </div>
           </aside>
 
-          {/* Right Live A4 Portrait Preview */}
+          {/* Right Live A4 Preview */}
           <main className="flex flex-col items-center p-4 lg:p-6 overflow-auto">
-            <div className="w-full max-w-[900px] flex items-center justify-between gap-2 mb-3">
+            <div className="w-full max-w-[960px] flex items-center justify-between gap-2 mb-3">
               <div className="text-xs text-slate-600">
-                <strong className="text-slate-900">A4 Portrait (210 × 297 mm)</strong> •{" "}
-                {cardsPerPage} {data.mode === "fee-card" ? "Card" : "Receipt"}
+                <strong className="text-slate-900">
+                  A4 {isLandscape ? "Landscape (297 × 210 mm)" : "Portrait (210 × 297 mm)"}
+                </strong>{" "}
+                • {cardsPerPage} {data.mode === "fee-card" ? "Card" : "Receipt"}
                 {cardsPerPage > 1 ? "s" : ""}/Page
               </div>
               <div className="flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-1 shadow-sm">
@@ -496,24 +537,35 @@ export function SchoolFeeStudio({ isAuthenticated }: { isAuthenticated: boolean 
               </div>
             </div>
 
-            <div style={{ width: `calc(210mm * ${zoom})`, height: `calc(297mm * ${zoom})`, flexShrink: 0 }}>
+            <div style={{ width: `calc(${sheetW} * ${zoom})`, height: `calc(${sheetH} * ${zoom})`, flexShrink: 0 }}>
               <div style={{ transform: `scale(${zoom})`, transformOrigin: "top left", boxShadow: "0 18px 45px rgba(15, 23, 42, 0.14)" }}>
-                <SchoolFeeA4Sheet data={data} theme={theme} cardsPerPage={cardsPerPage} />
+                <SchoolFeeA4Sheet
+                  data={data}
+                  theme={theme}
+                  cardsPerPage={cardsPerPage}
+                  orientation={orientation}
+                />
               </div>
             </div>
 
             <p className="mt-4 text-center text-xs text-slate-500">
-              प्रिंट सेटिंग: Paper = <strong>A4</strong>, Layout = <strong>Portrait</strong>,
-              Margins = <strong>None</strong>, Scale = <strong>100%</strong>, Background Graphics ={" "}
+              प्रिंट सेटिंग: Paper = <strong>A4</strong>, Layout ={" "}
+              <strong>{isLandscape ? "Landscape" : "Portrait"}</strong>, Margins ={" "}
+              <strong>None</strong>, Scale = <strong>100%</strong>, Background Graphics ={" "}
               <strong>ON</strong>
             </p>
           </main>
         </div>
       </div>
 
-      {/* True 100% A4 Portrait Print Root */}
+      {/* True 100% A4 Print Root */}
       <div className="hidden print:block print-only-root">
-        <SchoolFeeA4Sheet data={data} theme={theme} cardsPerPage={cardsPerPage} />
+        <SchoolFeeA4Sheet
+          data={data}
+          theme={theme}
+          cardsPerPage={cardsPerPage}
+          orientation={orientation}
+        />
       </div>
     </>
   );
