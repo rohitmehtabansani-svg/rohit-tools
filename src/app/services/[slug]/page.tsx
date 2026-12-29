@@ -17,6 +17,12 @@ import { DocumentGeneratorStudio } from "@/components/tools/DocumentGeneratorStu
 import { PassportPhotoStudio } from "@/components/tools/PassportPhotoStudio";
 import { PhotoEditorStudio } from "@/components/tools/PhotoEditorStudio";
 import { PdfToolsStudio } from "@/components/tools/PdfToolsStudio";
+import { QrCodeStudio } from "@/components/tools/QrCodeStudio";
+import { InvoiceBillStudio } from "@/components/tools/InvoiceBillStudio";
+import { MarriageBiodataStudio } from "@/components/tools/MarriageBiodataStudio";
+import { PosterNoticeStudio } from "@/components/tools/PosterNoticeStudio";
+import { TypingToolsStudio } from "@/components/tools/TypingToolsStudio";
+import { SignatureStudio } from "@/components/tools/SignatureStudio";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -115,6 +121,24 @@ export default async function ServiceDetailPage({
   }
   if (slug === "pdf-tools") {
     return <PdfToolsStudio isAuthenticated={Boolean(session)} />;
+  }
+  if (slug === "qr-code-generator") {
+    return <QrCodeStudio isAuthenticated={Boolean(session)} />;
+  }
+  if (slug === "invoice-bill-maker") {
+    return <InvoiceBillStudio isAuthenticated={Boolean(session)} />;
+  }
+  if (slug === "biodata-maker") {
+    return <MarriageBiodataStudio isAuthenticated={Boolean(session)} />;
+  }
+  if (slug === "poster-banner-maker") {
+    return <PosterNoticeStudio isAuthenticated={Boolean(session)} />;
+  }
+  if (slug === "text-typing-tools") {
+    return <TypingToolsStudio isAuthenticated={Boolean(session)} />;
+  }
+  if (slug === "signature-maker") {
+    return <SignatureStudio isAuthenticated={Boolean(session)} />;
   }
 
   // Future Phase Service Preview Page (registered in SERVICE_REGISTRY)
